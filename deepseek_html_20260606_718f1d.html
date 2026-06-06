@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kuiz Bahagi Wang | Tahun 2 (KSSR) - Matematik Ringgit & Sen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Quicksand', system-ui, 'Segoe UI', sans-serif; }
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover:not(.disabled-opt) {
+            transform: scale(1.02);
+            background-color: #fffbeb;
+        }
+        .correct-feedback {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-left: 6px solid #10b981;
+        }
+        .wrong-feedback {
+            background: linear-gradient(135deg, #ffe4e6, #fecdd3);
+            border-left: 6px solid #f43f5e;
+        }
+        .selected-correct {
+            background-color: #22c55e !important;
+            color: white !important;
+            border-color: #15803d !important;
+        }
+        .selected-wrong {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #b91c1c !important;
+        }
+        .disabled-opt {
+            cursor: default;
+            opacity: 0.8;
+        }
+        .bg-soft-pattern {
+            background-image: radial-gradient(#fcd34d20 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 bg-soft-pattern">
+
+    <main class="container mx-auto px-4 py-6 max-w-3xl relative z-10">
+        <!-- Header with decorative ringgit icon -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 bg-white/70 backdrop-blur-sm rounded-full px-5 py-2 shadow-sm border border-amber-200">
+                <span class="text-2xl">💰</span>
+                <span class="font-bold text-amber-700">Kuiz Matematik Tahun 2</span>
+                <span class="text-2xl">🧮</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-amber-800 mt-3">Bahagi Wang (Ringgit)</h1>
+            <p class="text-slate-600 text-sm sm:text-base">Ikut sukatan KSSR | Pilih jawapan yang betul</p>
+        </div>
+
+        <!-- === WELCOME / SELECTION SCREEN === -->
+        <div id="welcome-container" class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl border-2 border-amber-300 p-6 sm:p-8 transition-all">
+            <div class="text-center">
+                <div class="text-6xl mb-2">📚✨</div>
+                <h2 class="text-2xl font-bold text-amber-700">Jom uji kefahaman bahagi wang!</h2>
+                <p class="text-slate-500 mt-1 text-sm">Setiap kuiz mengandungi 5 soalan. Dapatkan markah tertinggi!</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-8">
+                <button onclick="startQuiz('basic')" class="group bg-gradient-to-br from-blue-500 to-blue-600 hover:shadow-2xl transition-all rounded-2xl p-5 text-white text-center">
+                    <span class="text-5xl block mb-2">🪙</span>
+                    <span class="font-black text-xl">Tahap Asas</span>
+                    <span class="text-xs block opacity-90">Bahagi dengan 2, 5, 10</span>
+                    <span class="text-xs mt-2 block bg-white/20 rounded-full py-1 px-2 inline-block">5 soalan mudah</span>
+                </button>
+                <button onclick="startQuiz('challenge')" class="group bg-gradient-to-br from-purple-600 to-purple-700 hover:shadow-2xl transition-all rounded-2xl p-5 text-white text-center">
+                    <span class="text-5xl block mb-2">🧩</span>
+                    <span class="font-black text-xl">Tahap Cabaran</span>
+                    <span class="text-xs block opacity-90">Bahagi dengan 3, 4, 7</span>
+                    <span class="text-xs mt-2 block bg-white/20 rounded-full py-1 px-2 inline-block">5 soalan</span>
+                </button>
+                <button onclick="startQuiz('stories')" class="group bg-gradient-to-br from-emerald-600 to-emerald-700 hover:shadow-2xl transition-all rounded-2xl p-5 text-white text-center">
+                    <span class="text-5xl block mb-2">📖</span>
+                    <span class="font-black text-xl">Cerita Harian</span>
+                    <span class="text-xs block opacity-90">Masalah bahagi wang</span>
+                    <span class="text-xs mt-2 block bg-white/20 rounded-full py-1 px-2 inline-block">Situasi sebenar</span>
+                </button>
+            </div>
+            <div class="text-center text-xs text-amber-600 bg-amber-100 rounded-xl p-2 mt-2">✨ Soalan berdasarkan Buku Teks Matematik Tahun 2 (Bahagi Wang) ✨</div>
+        </div>
+
+        <!-- === QUIZ INTERFACE (hidden initially) === -->
+        <div id="quiz-container" class="hidden">
+            <!-- quiz header -->
+            <div class="flex flex-wrap justify-between items-center bg-white/80 backdrop-blur-md rounded-2xl p-3 px-5 shadow-md border border-amber-200 mb-5">
+                <div class="flex items-center gap-2">
+                    <span id="quiz-emoji" class="text-2xl">🪙</span>
+                    <span id="quiz-title" class="font-bold text-amber-800 text-lg">Tahap Asas</span>
+                </div>
+                <div class="flex gap-3 items-center">
+                    <div class="bg-amber-100 rounded-full px-4 py-1 text-sm font-bold text-amber-700">
+                        🧾 Soalan: <span id="current-q-num">1</span>/<span id="total-q-num">5</span>
+                    </div>
+                    <button onclick="exitToMenu()" class="bg-slate-500 hover:bg-slate-600 text-white text-sm px-3 py-1.5 rounded-full font-semibold transition">🏠 Keluar</button>
+                </div>
+            </div>
+
+            <!-- progress bar -->
+            <div class="w-full bg-slate-200 rounded-full h-3 mb-5 overflow-hidden shadow-inner">
+                <div id="quiz-progress" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- CARD SOALAN -->
+            <div class="bg-white rounded-3xl shadow-2xl border-2 border-amber-200 p-6 sm:p-8 transition-all">
+                <div class="flex justify-center mb-3">
+                    <div class="bg-amber-100 rounded-full p-3 w-16 h-16 flex items-center justify-center text-3xl shadow-inner">
+                        <span id="question-icon">🧮</span>
+                    </div>
+                </div>
+                <p id="question-text" class="text-center text-2xl sm:text-3xl font-extrabold text-slate-800 my-5 leading-tight">RM10 ÷ 2 = ?</p>
+                
+                <!-- Pilihan Jawapan (4 options) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6" id="options-container">
+                    <!-- options injected dynamically -->
+                </div>
+
+                <!-- feedback message area -->
+                <div id="feedback-area" class="mt-6 p-4 rounded-xl text-center text-sm font-medium hidden transition-all">
+                </div>
+
+                <!-- Next button (hidden until answer selected) -->
+                <div class="mt-6 flex justify-center">
+                    <button id="next-btn" class="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:pointer-events-none text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transition transform active:scale-95" disabled>Soalan Seterusnya →</button>
+                </div>
+            </div>
+
+            <!-- hint / motivational -->
+            <div class="mt-5 text-center text-xs text-slate-500 bg-white/60 rounded-xl p-2">
+                💡 <span id="live-tip">Klik jawapan yang betul, kemudian tekan 'Seterusnya'.</span>
+            </div>
+        </div>
+
+        <!-- === RESULT / SCORE SCREEN === -->
+        <div id="result-container" class="hidden bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border-4 border-emerald-400 p-7 text-center transition-all">
+            <div class="flex justify-center mb-3">
+                <div class="bg-emerald-100 rounded-full p-4 w-28 h-28 flex items-center justify-center text-6xl shadow-md" id="result-emoji">🏆</div>
+            </div>
+            <h2 class="text-3xl font-black text-emerald-700">Kuiz Tamat!</h2>
+            <p class="text-slate-600 mt-1">Terima kasih kerana mencuba.</p>
+            <div class="bg-amber-50 rounded-2xl p-5 my-5 inline-block w-full max-w-xs mx-auto">
+                <span class="text-sm uppercase tracking-wide text-slate-500">Markah anda</span>
+                <div class="text-6xl font-black text-amber-600"><span id="final-score">0</span> / <span id="total-questions">5</span></div>
+                <div id="score-message" class="text-sm font-semibold mt-2 text-slate-600">Teruskan berlatih!</div>
+            </div>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button onclick="restartSameDeck()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold transition shadow-md">🔄 Ulang Kuiz Sama</button>
+                <button onclick="exitToMenu()" class="bg-slate-500 hover:bg-slate-600 text-white px-6 py-3 rounded-xl font-bold transition shadow-md">🏠 Menu Utama</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center text-slate-400 text-xs py-4 border-t border-amber-200/60 mt-8">
+        📘 Kuiz Bahagi Wang - Berdasarkan Sukatan Pelajaran Matematik Tahun 2 (KSSR) Malaysia.
+    </footer>
+
+    <script>
+        // ======================== QUESTION DATABASES (ringgit division only) ========================
+        const QUIZ_SETS = {
+            basic: {
+                title: "Bahagi Asas (÷ 2, 5, 10)",
+                emoji: "🪙",
+                questions: [
+                    { text: "RM10 ÷ 2 = ?", options: ["RM4", "RM5", "RM6", "RM2"], correct: "RM5", hint: "Separuh daripada RM10 ialah RM5." },
+                    { text: "RM20 ÷ 5 = ?", options: ["RM3", "RM5", "RM4", "RM6"], correct: "RM4", hint: "Sifir 5: 5 × 4 = 20. Jadi jawapan RM4." },
+                    { text: "RM50 ÷ 10 = ?", options: ["RM5", "RM10", "RM4", "RM6"], correct: "RM5", hint: "Buang satu sifar: 50 ÷ 10 = 5 → RM5." },
+                    { text: "RM8 ÷ 2 = ?", options: ["RM3", "RM5", "RM4", "RM2"], correct: "RM4", hint: "8 ringgit dikongsi 2 orang → RM4 setiap seorang." },
+                    { text: "RM30 ÷ 5 = ?", options: ["RM5", "RM8", "RM6", "RM7"], correct: "RM6", hint: "5 × 6 = 30 → RM6 setiap kumpulan." }
+                ]
+            },
+            challenge: {
+                title: "Bahagi Cabaran (÷ 3, 4, 7)",
+                emoji: "🧮",
+                questions: [
+                    { text: "RM15 ÷ 3 = ?", options: ["RM5", "RM4", "RM6", "RM3"], correct: "RM5", hint: "3 × 5 = 15, jadi RM5 seorang." },
+                    { text: "RM24 ÷ 4 = ?", options: ["RM8", "RM6", "RM7", "RM5"], correct: "RM6", hint: "4 × 6 = 24, jawapan RM6." },
+                    { text: "RM18 ÷ 2 = ?", options: ["RM9", "RM8", "RM7", "RM10"], correct: "RM9", hint: "Separuh daripada RM18 ialah RM9." },
+                    { text: "RM36 ÷ 4 = ?", options: ["RM8", "RM9", "RM7", "RM10"], correct: "RM9", hint: "4 × 9 = 36, jadi RM9 setiap bahagian." },
+                    { text: "RM63 ÷ 7 = ?", options: ["RM8", "RM9", "RM7", "RM10"], correct: "RM9", hint: "7 × 9 = 63 → RM9 sekilogram atau seorang." }
+                ]
+            },
+            stories: {
+                title: "Cerita Bahagi (Masalah Wang)",
+                emoji: "📘",
+                questions: [
+                    { text: "Nancy dan Kavita kongsi RM18 jualan minuman sama rata. Berapa ringgit setiap orang?", options: ["RM6", "RM9", "RM8", "RM10"], correct: "RM9", hint: "RM18 ÷ 2 = RM9 setiap seorang." },
+                    { text: "Upah cuci 5 buah kereta ialah RM45. Berapakah upah cuci 1 kereta?", options: ["RM8", "RM7", "RM9", "RM10"], correct: "RM9", hint: "RM45 ÷ 5 = RM9 untuk satu kereta." },
+                    { text: "RM48 dikongsi sama rata antara 6 orang. Setiap orang dapat?", options: ["RM7", "RM8", "RM9", "RM6"], correct: "RM8", hint: "48 ÷ 6 = 8, setiap orang dapat RM8." },
+                    { text: "Muthu kongsi RM10 sama rata dengan adiknya. Berapa ringgit setiap seorang?", options: ["RM4", "RM6", "RM5", "RM7"], correct: "RM5", hint: "RM10 ÷ 2 orang = RM5." },
+                    { text: "Harga 7 kilogram durian ialah RM63. Harga 1 kilogram durian?", options: ["RM8", "RM10", "RM9", "RM7"], correct: "RM9", hint: "RM63 ÷ 7 = RM9 sekilogram." }
+                ]
+            }
+        };
+
+        // current state
+        let activeSetKey = null;
+        let currentQuestions = [];      // array of question objects for current quiz
+        let currentIndex = 0;
+        let userAnswers = [];           // store whether each answer was correct (bool)
+        let selectedOptionValue = null;
+        let quizLocked = false;          // after answering, lock options until next
+
+        // DOM elements
+        const welcomeDiv = document.getElementById('welcome-container');
+        const quizDiv = document.getElementById('quiz-container');
+        const resultDiv = document.getElementById('result-container');
+        const quizTitleSpan = document.getElementById('quiz-title');
+        const quizEmojiSpan = document.getElementById('quiz-emoji');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+        const currentQSpan = document.getElementById('current-q-num');
+        const totalQSpan = document.getElementById('total-q-num');
+        const quizProgress = document.getElementById('quiz-progress');
+        const finalScoreSpan = document.getElementById('final-score');
+        const totalQuestionsSpan = document.getElementById('total-questions');
+        const scoreMessageSpan = document.getElementById('score-message');
+        const liveTipSpan = document.getElementById('live-tip');
+        const questionIconSpan = document.getElementById('question-icon');
+
+        // Helper: update UI for current question
+        function renderCurrentQuestion() {
+            if (!currentQuestions.length || currentIndex >= currentQuestions.length) {
+                finishQuiz();
+                return;
+            }
+            const q = currentQuestions[currentIndex];
+            questionTextEl.innerText = q.text;
+            // set dynamic icon based on set
+            if (activeSetKey === 'basic') questionIconSpan.innerText = '🪙';
+            else if (activeSetKey === 'challenge') questionIconSpan.innerText = '🧩';
+            else questionIconSpan.innerText = '📖';
+            
+            // shuffle options for fun but keep correct answer recognizable (show randomized)
+            const shuffledOptions = [...q.options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+            
+            // render options
+            optionsContainer.innerHTML = '';
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = `quiz-option w-full text-left sm:text-center bg-white border-2 border-amber-300 rounded-2xl p-3 font-bold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between sm:justify-center gap-2 shadow-sm`;
+                btn.innerHTML = `<span class="text-lg">${opt}</span>`;
+                btn.setAttribute('data-value', opt);
+                btn.addEventListener('click', () => onSelectOption(opt, btn));
+                optionsContainer.appendChild(btn);
+            });
+            
+            // reset answer lock and next button state
+            quizLocked = false;
+            selectedOptionValue = null;
+            nextBtn.disabled = true;
+            nextBtn.innerText = "Soalan Seterusnya →";
+            // hide feedback area
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            // reset live tip
+            liveTipSpan.innerText = q.hint || "Pilih jawapan yang betul.";
+            // remove any disabled class from options container, but they will be clickable.
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected-correct', 'selected-wrong', 'disabled-opt');
+                opt.style.pointerEvents = 'auto';
+            });
+            
+            // update progress
+            currentQSpan.innerText = currentIndex + 1;
+            const total = currentQuestions.length;
+            totalQSpan.innerText = total;
+            const progPercent = ((currentIndex) / total) * 100;
+            quizProgress.style.width = `${progPercent}%`;
+        }
+        
+        function onSelectOption(selectedVal, btnElement) {
+            if (quizLocked) return;
+            const currentQ = currentQuestions[currentIndex];
+            const isCorrect = (selectedVal === currentQ.correct);
+            // lock quiz to avoid double selection
+            quizLocked = true;
+            selectedOptionValue = selectedVal;
+            
+            // disable all option buttons pointer-events
+            const allOptions = document.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                opt.classList.add('disabled-opt');
+            });
+            
+            // highlight correct & wrong visuals
+            allOptions.forEach(opt => {
+                const val = opt.getAttribute('data-value');
+                if (val === currentQ.correct) {
+                    opt.classList.add('selected-correct');
+                }
+                if (val === selectedVal && !isCorrect) {
+                    opt.classList.add('selected-wrong');
+                }
+                if (val === selectedVal && isCorrect) {
+                    opt.classList.add('selected-correct');
+                }
+            });
+            
+            // record answer
+            userAnswers[currentIndex] = isCorrect;
+            
+            // show feedback message
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackArea.className = "mt-6 p-4 rounded-xl text-center text-sm font-medium correct-feedback transition-all";
+                feedbackArea.innerHTML = `✅ <span class="font-bold">Betul!</span> Jawapan: ${currentQ.correct}. ${currentQ.hint || 'Syabas!'}`;
+                playSoundEffect('correct');
+            } else {
+                feedbackArea.className = "mt-6 p-4 rounded-xl text-center text-sm font-medium wrong-feedback transition-all";
+                feedbackArea.innerHTML = `❌ <span class="font-bold">Oops, salah.</span> Jawapan yang betul ialah ${currentQ.correct}. ${currentQ.hint || 'Terus belajar!'}`;
+                playSoundEffect('wrong');
+            }
+            // enable next button
+            nextBtn.disabled = false;
+            liveTipSpan.innerText = `💡 Ingat: ${currentQ.hint}`;
+        }
+        
+        function nextQuestion() {
+            if (nextBtn.disabled) return;
+            // move to next question
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                renderCurrentQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+        
+        function finishQuiz() {
+            // calculate score
+            let score = 0;
+            for (let i = 0; i < userAnswers.length; i++) {
+                if (userAnswers[i]) score++;
+            }
+            const totalQ = currentQuestions.length;
+            finalScoreSpan.innerText = score;
+            totalQuestionsSpan.innerText = totalQ;
+            let message = "";
+            if (score === totalQ) message = "🎉 Cemerlang! Hebat dalam bahagi wang! 🎉";
+            else if (score >= totalQ-1) message = "👍 Sangat baik! Hampir sempurna!";
+            else if (score >= 3) message = "📈 Bagus! Teruskan berlatih sifir bahagi.";
+            else message = "💪 Jangan berputus asa! Cuba lagi dan kuasai bahagi wang.";
+            scoreMessageSpan.innerText = message;
+            const resultEmojiSpan = document.getElementById('result-emoji');
+            if (score === totalQ) resultEmojiSpan.innerText = "🏆🎉";
+            else if (score >= 3) resultEmojiSpan.innerText = "📚👍";
+            else resultEmojiSpan.innerText = "🌟💪";
+            
+            // show result view
+            quizDiv.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            playSoundEffect('complete');
+        }
+        
+        function startQuiz(setKey) {
+            activeSetKey = setKey;
+            const setData = QUIZ_SETS[setKey];
+            if (!setData) return;
+            // deep copy questions
+            currentQuestions = setData.questions.map(q => ({ ...q }));
+            currentIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(false);
+            selectedOptionValue = null;
+            quizLocked = false;
+            
+            // update header
+            quizTitleSpan.innerText = setData.title;
+            quizEmojiSpan.innerText = setData.emoji;
+            
+            // switch screens
+            welcomeDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            quizDiv.classList.remove('hidden');
+            
+            // render first question
+            renderCurrentQuestion();
+            // reset next button state
+            nextBtn.disabled = true;
+            nextBtn.onclick = () => nextQuestion();
+        }
+        
+        function exitToMenu() {
+            welcomeDiv.classList.remove('hidden');
+            quizDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            activeSetKey = null;
+        }
+        
+        function restartSameDeck() {
+            if (activeSetKey) {
+                startQuiz(activeSetKey);
+            } else {
+                exitToMenu();
+            }
+        }
+        
+        // simple sound effects using web audio (light beeps)
+        let audioCtxGlobal = null;
+        function initAudioGlobal() {
+            if (!audioCtxGlobal && window.AudioContext) {
+                audioCtxGlobal = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        function playSoundEffect(type) {
+            try {
+                if (!audioCtxGlobal) initAudioGlobal();
+                if (!audioCtxGlobal) return;
+                if (audioCtxGlobal.state === 'suspended') {
+                    audioCtxGlobal.resume();
+                }
+                const osc = audioCtxGlobal.createOscillator();
+                const gain = audioCtxGlobal.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtxGlobal.destination);
+                gain.gain.setValueAtTime(0.12, audioCtxGlobal.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtxGlobal.currentTime + 0.25);
+                if (type === 'correct') {
+                    osc.frequency.setValueAtTime(587.33, audioCtxGlobal.currentTime);
+                    osc.frequency.setValueAtTime(783.99, audioCtxGlobal.currentTime + 0.12);
+                } else if (type === 'wrong') {
+                    osc.frequency.setValueAtTime(349.23, audioCtxGlobal.currentTime);
+                    osc.frequency.setValueAtTime(293.66, audioCtxGlobal.currentTime + 0.2);
+                } else if (type === 'complete') {
+                    osc.frequency.setValueAtTime(523.25, audioCtxGlobal.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioCtxGlobal.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(783.99, audioCtxGlobal.currentTime + 0.2);
+                } else {
+                    osc.frequency.setValueAtTime(440, audioCtxGlobal.currentTime);
+                }
+                osc.start();
+                osc.stop(audioCtxGlobal.currentTime + 0.28);
+            } catch(e) { /* silent */ }
+        }
+        
+        // Wire globals
+        window.startQuiz = startQuiz;
+        window.exitToMenu = exitToMenu;
+        window.restartSameDeck = restartSameDeck;
+        
+        // attach next button listener
+        nextBtn.addEventListener('click', () => nextQuestion());
+        // additional: resume audio on first user interaction
+        document.body.addEventListener('click', () => {
+            if (audioCtxGlobal && audioCtxGlobal.state === 'suspended') audioCtxGlobal.resume();
+        }, { once: true });
+    </script>
+</body>
+</html>
